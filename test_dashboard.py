@@ -23,3 +23,18 @@ class LedgerTests(unittest.TestCase):
 
     def test_missing_categories(self):
         self.assertEqual(summarize(self.rows.iloc[:1]).Spending.iloc[0], 0)
+
+    def test_incomplete_or_invalid_ledger(self):
+        r = self.rows
+        for bad in (r.drop(columns='amount_cents'), r.assign(id=[' '] + list(r.id[1:])),
+                    r[~r.date.str.startswith('2025-02')], r.assign(amount_cents=-1)):
+            with self.subTest(), self.assertRaises(ValueError):
+                summarize(bad)
+
+    def test_monthly_cash_flow_bridge(self):
+        t = summarize(self.rows)
+        delta = t.loc['2025-03'] - t.loc['2025-02']
+        self.assertEqual(delta[['Income', 'Housing', 'Food', 'Transit', 'Other']].tolist(),
+                         [10000, 0, -3000, 1000, -26000])
+        self.assertEqual(delta.Balance, delta.Income - delta.Spending)
+        self.assertEqual(delta.Balance, -18000)

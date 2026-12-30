@@ -8,8 +8,13 @@ CATEGORIES = ['Income', 'Housing', 'Food', 'Transit', 'Other']
 
 
 def summarize(rows):
+    required = {'id', 'category', 'date', 'amount_cents'}
+    if not required.issubset(rows) or not rows.columns.is_unique:
+        raise ValueError("Expected a ledger with unique column names and all required fields")
     if rows.empty or rows.isna().any().any() or not rows.id.is_unique:
         raise ValueError("Check missing records, empty fields and duplicate IDs")
+    if rows.id.astype(str).str.strip().eq('').any():
+        raise ValueError("Missing transaction ID")
     if not rows.category.isin(CATEGORIES).all():
         raise ValueError("Unmapped category")
     if not pd.api.types.is_integer_dtype(rows.amount_cents):
@@ -17,11 +22,17 @@ def summarize(rows):
     dates = pd.to_datetime(rows.date, format='%Y-%m-%d', errors='raise')
     if dates.isna().any():
         raise ValueError("Missing date")
+    if (rows.loc[rows.category.eq('Income'), 'amount_cents'] <= 0).any():
+        raise ValueError("Income must be positive")
+    periods = dates.dt.to_period('M')
+    if periods.nunique() != len(pd.period_range(periods.min(), periods.max(), freq='M')):
+        raise ValueError("Missing month in the ledger")
     monthly = rows.groupby([dates.dt.strftime('%Y-%m').rename('month'), 'category'])
     amounts = monthly.amount_cents.sum().unstack(fill_value=0)
     amounts = amounts.reindex(columns=CATEGORIES, fill_value=0)
     amounts['Balance'] = amounts.sum(axis=1)
-    if amounts.Balance.sum() != rows.amount_cents.sum():
+    source_totals = rows.amount_cents.groupby(dates.dt.strftime('%Y-%m')).sum()
+    if not amounts.Balance.equals(source_totals):
         raise ValueError("Ledger did not reconcile")
     amounts['Spending'] = amounts.Income - amounts.Balance
     return amounts
