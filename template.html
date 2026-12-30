@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash flow · Justin Gallegos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#162f35;font:16px/1.5 system-ui,sans-serif}main{width:min(900px,92%);margin:4vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:16px;border-bottom:1px solid #c9d4d0;font-size:14px}h1,h2{font:normal clamp(30px,5vw,50px)/1.1 Georgia;margin:28px 0 18px;letter-spacing:-.03em}h2{font-size:26px;margin:0}select,button{font:inherit;color:inherit;background:white;border:1px solid #abbcb7;border-radius:6px;padding:9px;cursor:pointer}
+section{margin:20px 0;padding:clamp(16px,4vw,32px);border-radius:14px;background:white}#cards{background:#12373d;color:white;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}strong{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums}.track{margin:4px 0 16px;background:#eef3f2}.bar{height:12px;background:#11786a}p{max-width:70ch}small{color:#526569}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid #dde6e5;padding:9px 2px}td:last-child,th:last-child{text-align:right}button[aria-pressed=true]{background:#def5ed;border-color:#11786a}#filters{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;font-size:14px}@media(max-width:620px){#cards{grid-template-columns:1fr}#cards div{display:flex;justify-content:space-between;align-items:center}td{font-size:14px}}
+</style>
+<main><header><b>Justin Gallegos · Financial dashboard</b><span>Fictional ledger / Q1 2025</span></header>
+<div class="row"><h1>Where did the money go?</h1><label>Month <select id="month"></select></label></div>
+<div aria-live="polite"><section id="cards"></section><p id="change"></p></div>
+<section><h2>Net spending by category</h2><p>Refunds reduce spending. Each bar uses the largest expense in the quarter as its scale.</p><div id="bars"></div></section>
+<section><h2>Monthly comparison</h2><div id="filters"></div>
+<table><thead><tr><th>Month</th><th id="label"></th><th>Change</th></tr></thead><tbody id="body"></tbody></table></section>
+<small>All figures in USD. Balance is the month's income minus net spending. Changes compare consecutive months in this example.</small></main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const months=Object.keys(data).sort(), cats=['Housing','Food','Transit','Other'];
+const usd=n=>(n<0?'−':'')+'$'+(Math.abs(n)/100).toLocaleString('en-US',{minimumFractionDigits:2});
+const label=m=>new Date(m+'-01T12:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+const scale=Math.max(1,...months.flatMap(m=>cats.map(k=>Math.abs(data[m][k]))));
+function render(){
+ const m=$('month').value,r=data[m],prev=data[months[months.indexOf(m)-1]];
+ $('cards').innerHTML=['Income','Spending','Balance'].map(k=>'<div>'+k+'<strong>'+usd(r[k])+'</strong></div>').join('');
+ $('bars').innerHTML=cats.map(k=>'<div class="row"><b>'+k+'</b>'+usd(-r[k])+'</div><div class="track"><div class="bar" style="width:'+100*Math.abs(r[k])/scale+'%"></div></div>').join('');
+ $('change').textContent=prev?'Change from previous month in income '+usd(r.Income-prev.Income)+', spending '+usd(r.Spending-prev.Spending)+', and balance '+usd(r.Balance-prev.Balance)+'.':'January is the first month in this sample.';
+}
+function compare(k){
+ $('label').textContent=k;
+ for(const el of $('filters').children)el.setAttribute('aria-pressed',el.textContent===k);
+ const values=months.map(m=>data[m][k]*(cats.includes(k)?-1:1));
+ $('body').innerHTML=months.map((m,i)=>'<tr><td>'+label(m)+'</td><td>'+usd(values[i])+'</td><td>'+(i?usd(values[i]-values[i-1]):'—')+'</td></tr>').join('');
+}
+for(const m of months)$('month').add(new Option(label(m),m));
+$('month').value=months[months.length-1];$('month').onchange=render;
+for(const k of ['Balance','Spending',...cats]){const b=document.createElement('button');b.textContent=k;b.onclick=()=>compare(k);$('filters').append(b)}
+render();compare('Balance')
+</script></html>
