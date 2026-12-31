@@ -13,8 +13,11 @@ def summarize(rows):
         raise ValueError("Expected a ledger with unique column names and all required fields")
     if rows.empty or rows.isna().any().any() or not rows.id.is_unique:
         raise ValueError("Check missing records, empty fields and duplicate IDs")
-    if rows.id.astype(str).str.strip().eq('').any():
+    ids = rows.id.astype(str).str.strip()
+    if ids.eq('').any():
         raise ValueError("Missing transaction ID")
+    if not ids.is_unique:
+        raise ValueError("Duplicate transaction IDs after trimming whitespace")
     if not rows.category.isin(CATEGORIES).all():
         raise ValueError("Unmapped category")
     if not pd.api.types.is_integer_dtype(rows.amount_cents):

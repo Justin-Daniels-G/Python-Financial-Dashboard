@@ -21,6 +21,12 @@ class LedgerTests(unittest.TestCase):
             with self.subTest(), self.assertRaises(ValueError):
                 summarize(bad)
 
+    def test_padded_duplicate_id(self):
+        ledger = self.rows.assign(id=self.rows.id.astype(str))
+        ledger.loc[1, 'id'] = ' ' + ledger.loc[0, 'id'] + ' '
+        with self.assertRaisesRegex(ValueError, 'Duplicate transaction'):
+            summarize(ledger)
+
     def test_missing_categories(self):
         self.assertEqual(summarize(self.rows.iloc[:1]).Spending.iloc[0], 0)
 
