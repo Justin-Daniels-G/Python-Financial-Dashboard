@@ -1,5 +1,7 @@
 # Why did the monthly balance fall when income rose?
 
+**[Open live dashboard](https://justin-daniels-g.github.io/Justin-Daniels-G/cash-flow.html)** · [Read the Jupyter notebook](Interactive-Dashboard.ipynb) · [Download offline HTML](https://github.com/Justin-Daniels-G/Python-Financial-Dashboard/raw/refs/heads/main/index.html)
+
 March income rose by **$100**, but the monthly balance fell by **$180**. Spending rose by $280. The largest change was $260 in the Other category, after accounting for a $50 refund.
 
 | Effect on monthly cash flow | February | March | Change |
@@ -13,7 +15,7 @@ March income rose by **$100**, but the monthly balance fell by **$180**. Spendin
 
 The [ledger](transactions.csv) shows one $500 purchase and a $50 refund in March. I would check whether the purchase recurs before treating the drop as a trend.
 
-[Download the interactive dashboard](https://github.com/Justin-Daniels-G/Python-Financial-Dashboard/raw/refs/heads/main/index.html) and open it locally in a browser. Choose February and March, then select **Other** in the comparison table to trace the change. [Read the notebook](Interactive-Dashboard.ipynb) for the Python analysis.
+In the dashboard, compare February and March and select **Other** to trace the change. The [Python script](dashboard.py) builds the same dashboard from the ledger.
 
 This is a refresh of my earlier Python dashboard tutorial. The example uses 19 fictional transactions. No banking data, API credentials or server are required.
 
