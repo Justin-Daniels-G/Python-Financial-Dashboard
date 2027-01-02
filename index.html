@@ -1,10 +1,19 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cash flow · Justin Gallegos</title>
+<title>Cash flow · Financial dashboard | Justin Gallegos</title>
+<meta name="description" content="Reconcile three months of fictional transactions and see which expenses offset a rise in income.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cash flow · Financial dashboard">
+<meta property="og:description" content="Reconcile three months of fictional transactions and see which expenses offset a rise in income.">
+<meta property="og:url" content="https://justin-daniels-g.github.io/Justin-Daniels-G/cash-flow.html">
+<meta property="og:image" content="https://justin-daniels-g.github.io/Justin-Daniels-G/art/share-cash-flow.png">
+<meta property="og:image:alt" content="Cash flow · Financial dashboard by Justin Gallegos">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#162f35;font:16px/1.5 system-ui,sans-serif}main{width:min(900px,92%);margin:4vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:16px;border-bottom:1px solid #c9d4d0;font-size:14px}h1,h2{font:normal clamp(30px,5vw,50px)/1.1 Georgia;margin:28px 0 18px;letter-spacing:-.03em}h2{font-size:26px;margin:0}select,button{font:inherit;color:inherit;background:white;border:1px solid #abbcb7;border-radius:6px;padding:9px;cursor:pointer}
 section{margin:20px 0;padding:clamp(16px,4vw,32px);border-radius:14px;background:white}#cards{background:#12373d;color:white;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}strong{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums}.track{margin:4px 0 16px;background:#eef3f2}.bar{height:12px;background:#11786a}p{max-width:70ch}small{color:#526569}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid #dde6e5;padding:9px 2px}td:last-child,th:last-child{text-align:right}button[aria-pressed=true]{background:#def5ed;border-color:#11786a}#filters{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;font-size:14px}@media(max-width:620px){#cards{grid-template-columns:1fr}#cards div{display:flex;justify-content:space-between;align-items:center}td{font-size:14px}}
+.portfolio-home{display:inline-block;color:inherit;font:14px/1.4 Arial,sans-serif;text-underline-offset:3px;padding:7px 0}.portfolio-home:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
-<main><header><b>Justin Gallegos · Financial dashboard</b><span>Fictional ledger / Q1 2025</span></header>
+<main><header><a class="portfolio-home" href="https://justin-daniels-g.github.io/Justin-Daniels-G/">← Justin Gallegos</a><span>Fictional ledger / Q1 2025</span></header>
 <div class="row"><h1>Where did the money go?</h1><label>Month <select id="month"></select></label></div>
 <div aria-live="polite"><section id="cards"></section><p id="change"></p></div>
 <section><h2>Net spending by category</h2><p>Refunds reduce spending. Each bar uses the largest expense in the quarter as its scale.</p><div id="bars"></div></section>
